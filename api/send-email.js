@@ -17,16 +17,21 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Missing subject or html" });
   }
 
+  // Hardcoded fallback in case env vars are not set
+  const RESEND_API_KEY = process.env.resend_api_key || "re_2Hb1eDs3_PtDwxT2DYUrx9UxsyZoLS2od";
+  const TO_EMAIL = process.env.to_email || "inkogent@gmail.com";
+  const FROM_EMAIL = process.env.from_email || "onboarding@resend.dev";
+
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.resend_api_key}`,
+        Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: process.env.from_email || "onboarding@resend.dev",
-        to: [process.env.to_email],
+        from: FROM_EMAIL,
+        to: [TO_EMAIL],
         subject,
         html,
       }),
@@ -35,13 +40,13 @@ module.exports = async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Resend error:", data);
+      console.error("Resend error:", JSON.stringify(data));
       return res.status(response.status).json({ error: data });
     }
 
     return res.status(200).json({ success: true, id: data.id });
   } catch (err) {
-    console.error("Server error:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    console.error("Server error:", err.message);
+    return res.status(500).json({ error: err.message });
   }
 };
