@@ -6,7 +6,7 @@
 const CONFIG = {
   // Replace these with your actual values
   RESEND_API_KEY: "re_2Hb1eDs3_PtDwxT2DYUrx9UxsyZoLS2od",
-  TO_EMAIL: "inkogent@gmail.com",
+  TO_EMAIL: "YOUR_EMAIL@example.com",       // ← Replace with your email
   FROM_EMAIL: "onboarding@resend.dev",      // Use verified sender in Resend
 };
 
@@ -176,26 +176,18 @@ contactForm.addEventListener("submit", async (e) => {
   }
 });
 
-// ── SEND EMAIL via RESEND ─────────────────────────────────────────────────────
+// ── SEND EMAIL via Vercel API Route ──────────────────────────────────────────
 async function sendEmail({ subject, html }) {
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch("/api/send-email", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${CONFIG.RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: CONFIG.FROM_EMAIL,
-        to: [CONFIG.TO_EMAIL],
-        subject,
-        html,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject, html }),
     });
 
     if (res.ok) return { success: true };
     const err = await res.json();
-    console.error("Resend error:", err);
+    console.error("Email error:", err);
     return { success: false, error: err };
   } catch (err) {
     console.error("Network error:", err);
