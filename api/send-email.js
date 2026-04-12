@@ -27,11 +27,11 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${process.env.resend_api_key}`,
       },
       body: JSON.stringify({
-        from: process.env.FROM_EMAIL || "onboarding@resend.dev",
-        to: [process.env.TO_EMAIL],
+        from: process.env.from_email || "onboarding@resend.dev",
+        to: [process.env.to_email],
         subject,
         html,
       }),
